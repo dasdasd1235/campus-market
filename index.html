@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="./index.html">
@@ -21,67 +22,111 @@
 
     <form class="search" id="searchForm" role="search" autocomplete="off">
       <span class="search-icon">🔍</span>
-      <input id="searchInput" type="search" placeholder="搜索物品名字，例如：台灯、四级词汇、电动车" aria-label="搜索物品" />
+      <input id="searchInput" type="search" placeholder="搜索物品名字、描述、分类…" aria-label="搜索物品" />
       <button type="button" class="search-clear" id="searchClear" title="清空搜索" hidden>×</button>
     </form>
 
-    <button class="btn btn-primary" id="openPublish">＋ 发布闲置</button>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" title="切换深色/浅色模式">🌙</button>
+      <button class="btn btn-primary" id="openPublish">＋ 发布闲置</button>
+    </div>
   </div>
+  <div class="search-history" id="searchHistory" hidden></div>
 </header>
+
+<nav class="views" id="views" aria-label="视图切换">
+  <button class="view is-active" data-view="market">🏪 集市</button>
+  <button class="view" data-view="favorites">⭐ 我的收藏 <span class="view-count" id="favCount">0</span></button>
+  <button class="view" data-view="mine">📦 我的发布 <span class="view-count" id="mineCount">0</span></button>
+</nav>
 
 <main class="page">
   <section class="hero">
-    <h1>把闲置交给需要它的同学</h1>
-    <p>书本、电动车、外设、生活用品 —— 发布、分类浏览、搜索、留言都在这一页完成。</p>
+    <div class="hero-text">
+      <h1>把闲置交给需要它的同学</h1>
+      <p>发布、求购、分类浏览、搜索、收藏、议价留言，都在这一页完成。</p>
+      <div class="me-card" id="meCard">
+        <span class="me-avatar" id="meAvatar">🙂</span>
+        <span class="me-nick" id="meNick">未设置昵称</span>
+        <span class="me-title" id="meTitle">初来乍到</span>
+        <span class="me-points" id="mePoints">0 积分</span>
+      </div>
+    </div>
     <ul class="hero-stats">
       <li><b id="statTotal">0</b><span>在售物品</span></li>
-      <li><b id="statCats">4</b><span>个分类</span></li>
-      <li><b id="statMsg">0</b><span>条留言</span></li>
+      <li><b id="statWant">0</b><span>求购物品</span></li>
+      <li><b id="statFav">0</b><span>我的收藏</span></li>
+      <li><b id="statView">0</b><span>总浏览量</span></li>
     </ul>
   </section>
 
-  <nav class="cats" id="cats" aria-label="分类浏览">
-    <button class="cat is-active" data-cat="all">全部<span class="cat-count" data-cat-count="all">0</span></button>
-    <button class="cat" data-cat="数码">数码<span class="cat-count" data-cat-count="数码">0</span></button>
-    <button class="cat" data-cat="书籍">书籍<span class="cat-count" data-cat-count="书籍">0</span></button>
-    <button class="cat" data-cat="服饰">服饰<span class="cat-count" data-cat-count="服饰">0</span></button>
-    <button class="cat" data-cat="生活用品">生活用品<span class="cat-count" data-cat-count="生活用品">0</span></button>
-  </nav>
+  <section class="filters">
+    <nav class="cats" id="cats" aria-label="分类浏览">
+      <button class="cat is-active" data-cat="all">全部<span class="cat-count" data-cat-count="all">0</span></button>
+      <button class="cat" data-cat="数码">数码<span class="cat-count" data-cat-count="数码">0</span></button>
+      <button class="cat" data-cat="书籍">书籍<span class="cat-count" data-cat-count="书籍">0</span></button>
+      <button class="cat" data-cat="服饰">服饰<span class="cat-count" data-cat-count="服饰">0</span></button>
+      <button class="cat" data-cat="生活用品">生活用品<span class="cat-count" data-cat-count="生活用品">0</span></button>
+    </nav>
 
-  <section class="toolbar">
-    <p class="result-line">
-      <span id="resultText">全部物品</span>
+    <div class="toolbar">
+      <div class="seg" id="typeSeg">
+        <button class="seg-btn is-active" data-type="all">全部</button>
+        <button class="seg-btn" data-type="sell">出售</button>
+        <button class="seg-btn" data-type="want">求购</button>
+      </div>
+      <label class="tool-label">价格
+        <select id="priceSelect">
+          <option value="all">不限</option>
+          <option value="free">免费送</option>
+          <option value="low">¥50 以下</option>
+          <option value="mid">¥50 – 200</option>
+          <option value="high">¥200 以上</option>
+        </select>
+      </label>
+      <label class="tool-label">成色
+        <select id="condSelect">
+          <option value="all">不限</option>
+          <option value="全新">全新</option>
+          <option value="九成新">九成新</option>
+          <option value="八成新">八成新</option>
+          <option value="有使用痕迹">有使用痕迹</option>
+        </select>
+      </label>
+      <label class="tool-label">排序
+        <select id="sortSelect">
+          <option value="new">最新发布</option>
+          <option value="priceAsc">价格从低到高</option>
+          <option value="priceDesc">价格从高到低</option>
+          <option value="views">浏览量最多</option>
+          <option value="likes">想要最多</option>
+          <option value="hot">留言最多</option>
+        </select>
+      </label>
       <button class="chip-clear" id="chipClear" hidden>清除筛选 ×</button>
-    </p>
-    <label class="sort">
-      排序
-      <select id="sortSelect">
-        <option value="new">最新发布</option>
-        <option value="priceAsc">价格从低到高</option>
-        <option value="priceDesc">价格从高到低</option>
-        <option value="hot">留言最多</option>
-      </select>
-    </label>
+      <span class="result-line" id="resultText"></span>
+    </div>
   </section>
 
   <section class="grid" id="grid" aria-live="polite"></section>
 
   <section class="empty" id="empty" hidden>
     <p class="empty-emoji">🫙</p>
-    <p class="empty-title">这里还没有符合条件的物品</p>
-    <p class="empty-tip">换个关键词或分类试试，也可以点右上角「发布闲置」把第一件物品挂上来。</p>
+    <p class="empty-title" id="emptyTitle">这里还没有符合条件的物品</p>
+    <p class="empty-tip" id="emptyTip">换个关键词或筛选条件试试，也可以点右上角「发布闲置」挂上第一件物品。</p>
   </section>
 </main>
 
 <footer class="site-footer">
   <p>校园闲置交换集市 · 软工2班 课程作品 · 数据保存在浏览器本地（localStorage），刷新不丢失</p>
   <p class="footer-actions">
+    <button type="button" class="link-btn" id="dataBtn">📊 数据管理</button>
+    <span>·</span>
     <button type="button" class="link-btn" id="resetSeed">恢复示例数据</button>
-    <span>双击 index.html 即可离线打开，无需安装任何环境</span>
   </p>
 </footer>
 
-<!-- 发布闲置 -->
+<!-- 发布 / 编辑 -->
 <dialog class="dialog" id="publishDialog" aria-labelledby="publishTitle">
   <form class="dialog-body" id="publishForm" novalidate>
     <header class="dialog-head">
@@ -90,8 +135,16 @@
     </header>
 
     <div class="field">
+      <label>类型 <i>*</i></label>
+      <div class="seg" id="publishTypeSeg">
+        <button type="button" class="seg-btn is-active" data-ptype="sell">🛍 出售闲置</button>
+        <button type="button" class="seg-btn" data-ptype="want">🙋 发布求购</button>
+      </div>
+    </div>
+
+    <div class="field">
       <label for="fTitle">物品名称 <i>*</i></label>
-      <input id="fTitle" name="title" maxlength="40" placeholder="例如：雅迪电动车 / 四级真题" required />
+      <input id="fTitle" name="title" maxlength="40" placeholder="例如：雅迪电动车 / 求购二手显示器" required />
       <small class="err" data-err="title"></small>
     </div>
 
@@ -109,8 +162,24 @@
       </div>
       <div class="field">
         <label for="fPrice">价格（元） <i>*</i></label>
-        <input id="fPrice" name="price" type="number" min="0" max="99999" step="1" placeholder="0 表示免费送" required />
+        <input id="fPrice" name="price" type="number" min="0" max="99999" step="1" placeholder="0 表示免费送 / 求购可填心理价" required />
         <small class="err" data-err="price"></small>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>物品图标</label>
+      <div class="icon-picker" id="iconPicker"></div>
+    </div>
+
+    <div class="field">
+      <label>物品图片（可选，最多 3 张，自动压缩）</label>
+      <div class="img-uploader" id="imgUploader">
+        <div class="img-slots" id="imgSlots"></div>
+        <label class="img-add">
+          ＋
+          <input type="file" id="imgInput" accept="image/*" multiple hidden />
+        </label>
       </div>
     </div>
 
@@ -146,13 +215,13 @@
       <small class="hint">带 <i>*</i> 为必填，提交后会立刻出现在集市首页</small>
       <div>
         <button type="button" class="btn" data-close="publishDialog">取消</button>
-        <button type="submit" class="btn btn-primary">确认发布</button>
+        <button type="submit" class="btn btn-primary" id="publishSubmit">确认发布</button>
       </div>
     </footer>
   </form>
 </dialog>
 
-<!-- 物品详情 + 留言私聊 -->
+<!-- 物品详情 + 留言板 -->
 <dialog class="dialog dialog-detail" id="detailDialog" aria-labelledby="detailTitle">
   <div class="dialog-body">
     <header class="dialog-head">
@@ -165,21 +234,39 @@
       <div class="detail-main">
         <h3 id="detailName"></h3>
         <p class="detail-meta">
+          <span class="tag" id="detailTypeTag"></span>
           <span class="tag" id="detailCat"></span>
           <span class="tag ghost" id="detailCond"></span>
+          <span class="tag warn" id="detailStatus" hidden></span>
           <span class="detail-price" id="detailPrice"></span>
         </p>
         <p class="detail-desc" id="detailDesc"></p>
         <p class="detail-contact" id="detailContact"></p>
+        <p class="detail-meta2">
+          <span>👁 <b id="detailViews">0</b> 浏览</span>
+          <span>❤ <b id="detailLikes">0</b> 想要</span>
+        </p>
       </div>
     </div>
 
+    <div class="detail-imgs" id="detailImgs" hidden></div>
+
+    <div class="detail-actions">
+      <button class="btn btn-ghost" id="favBtn">☆ 收藏</button>
+      <button class="btn btn-ghost" id="likeBtn">♡ 想要</button>
+      <span class="spacer"></span>
+      <button class="btn" id="editBtn" hidden>编辑</button>
+      <button class="btn" id="soldBtn" hidden>标为已售出</button>
+      <button class="btn btn-danger" id="deleteItem" hidden>删除</button>
+    </div>
+
     <section class="chat">
-      <h4>留言板 <span class="chat-tip">（简单留言私聊，不用即时聊天）</span></h4>
+      <h4>留言板 <span class="chat-tip">（简单留言私聊，可回复某条留言）</span></h4>
       <ul class="chat-list" id="chatList"></ul>
+      <div class="reply-bar" id="replyBar" hidden>正在回复 <b id="replyName"></b> <button type="button" class="link-btn" id="cancelReply">取消</button></div>
       <form class="chat-form" id="chatForm">
         <input id="chatName" maxlength="16" placeholder="你的昵称" />
-        <input id="chatText" maxlength="200" placeholder="想问价格、约时间、约地点都可以…" />
+        <input id="chatText" maxlength="200" placeholder="问价格、约时间、约地点…" />
         <button class="btn btn-primary" type="submit">发送</button>
       </form>
     </section>
@@ -187,10 +274,26 @@
     <footer class="dialog-foot">
       <small class="hint" id="detailTime"></small>
       <div>
-        <button type="button" class="btn btn-danger" id="deleteItem">删除这条发布</button>
         <button type="button" class="btn" data-close="detailDialog">关闭</button>
       </div>
     </footer>
+  </div>
+</dialog>
+
+<!-- 数据管理 -->
+<dialog class="dialog" id="dataDialog" aria-labelledby="dataTitle">
+  <div class="dialog-body">
+    <header class="dialog-head">
+      <h2 id="dataTitle">数据管理</h2>
+      <button type="button" class="icon-btn" data-close="dataDialog" aria-label="关闭">×</button>
+    </header>
+    <p class="data-desc">数据全部保存在你浏览器的 localStorage 里。导出可以备份或迁移到另一台电脑；导入会覆盖当前全部数据。</p>
+    <div class="data-rows">
+      <div class="data-row"><span>📤 导出全部数据（物品 + 收藏 + 留言 + 积分）</span><button class="btn" id="doExport">导出 JSON</button></div>
+      <div class="data-row"><span>📥 从 JSON 文件导入（覆盖当前数据）</span><button class="btn" id="doImport">选择文件</button></div>
+      <div class="data-row danger"><span>🗑 清空全部数据（恢复成初始示例）</span><button class="btn btn-danger" id="doClear">清空</button></div>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden />
   </div>
 </dialog>
 
