@@ -587,13 +587,28 @@
       return;
     }
     var nick = state.nick || '';
+    var isOwner = nick && it.owner === nick;
     list.innerHTML = msgs.map(function (m) {
       var mine = nick && m.name === nick;
+      var offerHtml = '';
+      if (m.offer != null) {
+        if (m.offerStatus === 'accepted') {
+          offerHtml = '<div class="offer-badge accepted">✅ 报价 ¥' + m.offer + ' 已成交</div>';
+        } else if (m.offerStatus === 'cancelled') {
+          offerHtml = '<div class="offer-badge cancelled">报价 ¥' + m.offer + '（已失效）</div>';
+        } else {
+          offerHtml = '<div class="offer-badge">💰 报价 ¥' + m.offer +
+            (isOwner ? ' <button type="button" class="accept-btn" data-accept="' + m.id + '">✓ 接受报价</button>' : '') +
+            '</div>';
+        }
+      }
       return '<li class="chat-item' + (mine ? ' is-mine' : '') + '">' +
         '<div class="chat-meta"><span>' + escapeHtml(m.name) + (mine ? '（我）' : '') + '</span>' +
         '<span>' + fmtAgo(m.createdAt) + ' <button type="button" class="chat-reply" data-rid="' + m.id + '">回复</button></span></div>' +
         (m.replyTo ? '<div class="chat-replyto">↩ 回复 @' + escapeHtml(m.replyTo) + '</div>' : '') +
-        '<div class="chat-text">' + escapeHtml(m.text) + '</div></li>';
+        '<div class="chat-text">' + escapeHtml(m.text) + '</div>' +
+        offerHtml +
+      '</li>';
     }).join('');
     list.scrollTop = list.scrollHeight;
   }
@@ -604,23 +619,76 @@
     if (!it) return;
     var name = $('#chatName').value.trim();
     var text = $('#chatText').value.trim();
+    var offerRaw = $('#chatOffer').value.trim();
     if (!name) { toast('请先填写你的昵称'); $('#chatName').focus(); return; }
+
+    // 议价：可选报价，0—99999，高于定价时按定价记
+    var offer = null;
+    if (offerRaw !== '') {
+      var n = Number(offerRaw);
+      if (!isFinite(n) || n < 0 || n > 99999) {
+        toast('报价要填 0 — 99999 之间的数字');
+        $('#chatOffer').focus();
+        return;
+      }
+      offer = Math.round(n);
+      if (it.type === 'sell' && it.price > 0 && offer > it.price) {
+        toast('报价高于定价 ¥' + it.price + '，已按定价记下');
+        offer = it.price;
+      }
+    }
+    if (!text && offer != null) text = '报价 ¥' + offer + '，可以吗？';
     if (!text) { toast('留言内容不能为空'); $('#chatText').focus(); return; }
     if (text.length < 2) { toast('留言至少 2 个字'); return; }
 
     it.messages = it.messages || [];
-    it.messages.push({ id: uid(), name: name, text: text, replyTo: state.replyTarget, createdAt: Date.now() });
+    var msg = { id: uid(), name: name, text: text, replyTo: state.replyTarget, createdAt: Date.now() };
+    if (offer != null) { msg.offer = offer; msg.offerStatus = 'pending'; }
+    it.messages.push(msg);
     if (it.messages.length > MAX_MSG) it.messages.splice(0, it.messages.length - MAX_MSG);
 
     state.nick = name;
     state.replyTarget = null;
     $('#replyBar').hidden = true;
     $('#chatText').value = '';
+    $('#chatOffer').value = '';
     addPoints(2);
+    save();
     renderChat(it);
     renderStats();
     renderGrid();
-    toast('留言已发送');
+    toast(offer != null ? '报价 ¥' + offer + ' 已发出，等卖家确认' : '留言已发送');
+  }
+
+  // 卖家接受某条报价：该报价成交、同物品其他报价失效、物品标记已售出
+  function acceptOffer(msgId) {
+    var it = findItem(state.currentId);
+    if (!it) return;
+    var nick = state.nick || '';
+    if (!nick || it.owner !== nick) { toast('只有发布者可以接受报价'); return; }
+    var msgs = it.messages || [];
+    var target = msgs.filter(function (m) { return m.id === msgId; })[0];
+    if (!target || target.offer == null) return;
+    if (target.offerStatus === 'accepted') { toast('这条报价已经接受了'); return; }
+
+    msgs.forEach(function (m) {
+      if (m.id !== msgId && m.offer != null && m.offerStatus === 'pending') m.offerStatus = 'cancelled';
+    });
+    target.offerStatus = 'accepted';
+    target.offerAcceptedAt = Date.now();
+
+    var wasSold = it.status === 'sold';
+    it.status = 'sold';
+    if (!wasSold) addPoints(20);
+    save();
+
+    $('#detailStatus').hidden = false;
+    $('#detailStatus').textContent = '已售出';
+    $('#soldBtn').textContent = '重新上架';
+    renderChat(it);
+    renderStats();
+    renderGrid();
+    toast('已接受 ¥' + target.offer + ' 的报价，物品标记为已售出');
   }
 
   /* ---------------- 收藏 / 想要 / 管理 ---------------- */
@@ -884,6 +952,12 @@
 
     $('#chatForm').addEventListener('submit', submitChat);
     $('#chatList').addEventListener('click', function (ev) {
+      var accept = ev.target.closest('.accept-btn');
+      if (accept) {
+        ev.preventDefault();
+        acceptOffer(accept.dataset.accept);
+        return;
+      }
       var r = ev.target.closest('.chat-reply');
       if (!r) return;
       var it = findItem(state.currentId);

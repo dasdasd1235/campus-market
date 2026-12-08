@@ -35,6 +35,9 @@ html[data-theme="dark"] {
 
 * { box-sizing: border-box; }
 
+/* 保证 hidden 属性始终生效（否则被 .reply-bar/.detail-imgs 的 display:flex 覆盖） */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   background: var(--bg);
@@ -355,10 +358,35 @@ button { font-family: inherit; }
 .chat-form input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(47,107,255,.12); }
 #chatName { flex: 0 0 110px; }
 #chatText { flex: 1 1 auto; }
+#chatOffer { flex: 0 0 132px; }
 .reply-bar {
   font-size: 12px; color: var(--ink-2); background: var(--brand-soft);
   border-radius: 8px; padding: 5px 10px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
 }
+
+/* ---------- 议价报价 ---------- */
+.offer-badge {
+  margin-top: 7px; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 12px; font-weight: 600; line-height: 1.5;
+  background: var(--warn-soft); color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--line));
+  border-radius: 8px; padding: 3px 9px;
+}
+.offer-badge.accepted {
+  background: color-mix(in srgb, var(--ok) 15%, var(--card));
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--line));
+}
+.offer-badge.cancelled {
+  background: var(--bg-2); color: var(--ink-3);
+  border-color: var(--line); font-weight: 400; text-decoration: line-through;
+}
+.accept-btn {
+  height: 22px; padding: 0 9px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--ok); background: var(--card); color: var(--ok);
+  font-size: 12px; line-height: 1;
+}
+.accept-btn:hover { background: var(--ok); color: #fff; }
 
 /* 数据管理 */
 .data-desc { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
@@ -389,5 +417,8 @@ button { font-family: inherit; }
   .field-row { flex-direction: column; gap: 0; }
   .dialog-foot { flex-direction: column; align-items: stretch; }
   .dialog-foot div { justify-content: flex-end; }
+  .chat-form { flex-wrap: wrap; }
   #chatName { flex: 0 0 88px; }
+  #chatText { flex: 1 1 120px; }
+  #chatOffer { flex: 0 0 116px; }
 }
