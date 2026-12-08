@@ -1,4 +1,6 @@
-# 校园闲置交换集市
+﻿# 校园闲置交换集市
+
+**在线演示：https://dasdasd1235.github.io/campus-market/** （GitHub Pages，任何电脑/手机都能打开）
 
 一个**纯静态**（HTML + CSS + 原生 JS，零依赖、无需构建、不需要数据库）的校园闲置物品交换站，
 完整实现课程作业要求的 4 个核心功能：
@@ -19,9 +21,8 @@
 ```
 campus-market/
 ├── index.html          # 单页应用
-├── assets/
-│   ├── style.css       # 样式
-│   └── app.js          # 逻辑（发布 / 分类 / 搜索 / 留言）
+├── style.css           # 样式
+├── app.js              # 逻辑（发布 / 分类 / 搜索 / 留言）
 └── README.md
 ```
 
@@ -106,7 +107,7 @@ python3 -m http.server 8080        # 或 npx serve -l 8080
 ## 常见问题
 
 **页面空白 / 样式错乱？**
-确认 `assets/style.css`、`assets/app.js` 与 `index.html` 的相对路径没变（都放在 `assets/` 下）。
+确认 `style.css`、`app.js` 与 `index.html` 在同一个目录里，相对路径不要改。
 
 **放上去还是打不开？**
 先在本机 `curl -I http://121.43.153.107/assignment4/`，看是否有 HTTP 响应；
